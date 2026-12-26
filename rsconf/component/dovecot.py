@@ -18,6 +18,7 @@ import secrets
 
 CONF_ROOT_D = pkio.py_path("/etc/dovecot")
 CONF_D = CONF_ROOT_D.join("conf.d")
+_PKI_D = pkio.py_path("/etc/pki/dovecot")
 _PASSWORD_SECRET_JSON_F = "dovecot_password.json"
 _PASSWORD_SECRET_F = "dovecot_password"
 _PASSWORD_VISIBILITY = "host"
@@ -44,13 +45,13 @@ class T(component.T):
         z.passdb_scheme = "SHA512-CRYPT"
         z.user_mail_d = "Maildir"
         # Needs to happen first to get read for install
-        self.service_prepare([CONF_ROOT_D])
+        self.service_prepare(
+            [CONF_ROOT_D] if jc.rsconf_db.is_centos7 else [CONF_ROOT_D, _PKI_D],
+        )
         z.pop_users_flattened = self._pop_users_flattened()
         self._alias_users()
         self.install_access(mode="400", owner=jc.rsconf_db.root_u)
-        kc = self.install_tls_key_and_crt(jc.rsconf_db.host, CONF_ROOT_D)
-        z.tls_crt = kc.crt
-        z.tls_key = kc.key
+        self._install_tls(jc, z)
         z.users_f = CONF_ROOT_D.join("users")
         z.run_u = "dovecot"
         # general config needs public access
@@ -79,6 +80,27 @@ class T(component.T):
             jc,
             run_d=db_bkp_root_d,
             run_u=jc.rsconf_db.root_u,
+        )
+
+    def _install_tls(self, jc, z):
+        if jc.rsconf_db.is_centos7:
+            kc = self.install_tls_key_and_crt(jc.rsconf_db.host, CONF_ROOT_D)
+            z.tls_crt = kc.crt
+            z.tls_key = kc.key
+            return
+        # 10-ssl.conf reads these paths while it is parsed, before
+        # 99-rsconf.conf can override them, and dovecot 2.3 on Alma 9 no longer
+        # creates a self-signed cert on install.
+        kc = component.tls_key_and_crt(self.hdb, jc.rsconf_db.host)
+        z.tls_crt = self.install_abspath(
+            kc.crt,
+            _PKI_D.join("certs", "dovecot.pem"),
+            ignore_exists=True,
+        )
+        z.tls_key = self.install_abspath(
+            kc.key,
+            _PKI_D.join("private", "dovecot.pem"),
+            ignore_exists=True,
         )
 
     def _setup_procmail(self, i, is_alias=False):
