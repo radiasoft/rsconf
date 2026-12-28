@@ -414,6 +414,10 @@ host:
         vhosts:
           v4.radia.run: sirepo.v4.radia.run
     v5.radia.run:
+      base_users:
+        add:
+          - joeblow
+          - marysmith
       docker:
         tls_host: v5.radia.run
       nfs_client:
@@ -433,7 +437,7 @@ host:
         myhostname: 'v5.radia.run'
         smart_host: v4.radia.run
       rsconf_db:
-        components: [ mpi_worker, postgresql, postfix ]
+        components: [ dovecot, mpi_worker, postfix, postgresql ]
     v6.radia.run:
       docker:
         tls_host: v6.radia.run

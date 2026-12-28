@@ -33,9 +33,17 @@ postfix_setup_sasl() {
     #   You'll see:
     #   235 2.7.0 Authentication successful
     #
-    # db_dump -p /etc/sasldb2
-    # regenerate sasl_users:
-    # db_dump -p /etc/sasldb2 | perl -n -e 's{ ([^\\]+)\\00([^\\]+).*user}{} && print "$1\@$2: "; m{ (\S{10,24})} && print "$1\n"'
+    # sasldb2 is GDBM on Alma 9 (Berkeley DB on CentOS 7) so db_dump no longer
+    # reads it. List users:
+    #   sasldblistusers2 -f /etc/sasldb2
+    # Regenerate sasl_users:
+    #   python3 -c 'import dbm.gnu
+    #   d = dbm.gnu.open("/etc/sasldb2")
+    #   k = d.firstkey()
+    #   while k:
+    #       u, h, _ = k.split(b"\0")
+    #       print(u.decode() + "@" + h.decode() + ": " + d[k].decode())
+    #       k = d.nextkey(k)'
     #}
     rm -f /etc/sasldb2.new
     {% for u in postfix.sasl_users_flattened %}
