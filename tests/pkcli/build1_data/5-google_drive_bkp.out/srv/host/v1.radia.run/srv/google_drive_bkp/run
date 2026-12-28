@@ -1,0 +1,39 @@
+#!/bin/bash
+set -eou pipefail
+
+export XDG_CONFIG_HOME='/srv/google_drive_bkp/rclone-config'
+declare _db_d='/srv/google_drive_bkp/db'
+declare _remote='radiasoft'
+
+google_drive_bkp_drives() {
+    # id first so a drive name containing spaces survives "read -r"
+    rclone backend drives "$_remote": \
+        | jq --raw-output 'sort_by(.name)|map(.id + " " + .name)|.[]'
+}
+
+google_drive_bkp_main() {
+    declare i n
+    cd "$_db_d"
+    google_drive_bkp_drives | while read -r i n; do
+        echo "$n: start"
+        if google_drive_bkp_sync "$i" "$n"; then
+            echo "$n: end"
+        else
+            echo "$n: FAILED"
+        fi
+    done
+}
+
+google_drive_bkp_sync() {
+    declare id=$1
+    declare name=$2
+    rclone \
+        --checkers=6 \
+        --drive-team-drive="$id" \
+        --fast-list \
+        --tpslimit=3.3 \
+        --tpslimit-burst=10 \
+        sync "$_remote":/ "$name"
+}
+
+google_drive_bkp_main "$@"
