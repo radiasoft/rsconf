@@ -1,0 +1,14 @@
+[Unit]
+After=docker.service 
+Description=google_drive_bkp
+Requires=docker.service
+
+[Service]
+ExecStart=/srv/google_drive_bkp/start
+ExecStartPre=/srv/google_drive_bkp/remove
+ExecStop=-/srv/google_drive_bkp/stop
+SyslogIdentifier=google_drive_bkp
+Type=oneshot
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=google_drive_bkp
+
+[Timer]
+OnCalendar=*-*-* 21:00:0 America/Denver
+
+[Install]
+WantedBy=timers.target
