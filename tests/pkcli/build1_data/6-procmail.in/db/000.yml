@@ -1,0 +1,67 @@
+---
+default:
+  base_os:
+    volume_groups: {}
+  base_users:
+    add:
+      - joeblow
+      - marysmith
+      - vagrant
+    spec:
+      joeblow:
+        uid: 2002
+        email: devnull@v1.radia.run
+      marysmith:
+        uid: 2003
+        email: blackhole@v1.radia.run
+        spam_level: 5
+      vagrant:
+        uid: 1000
+        email: vagrant@v1.radia.run
+        want_shell: true
+  bkp:
+    ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIB3mhGsrxFV4KnHjDtBaaU7ZdlNhwxIEPZ3/+Bv1xZY v1.radia.run"
+  component:
+    tls_crt_create: true
+  db_bkp:
+    max_copies: 2
+    on_calendar: "6:30"
+  logrotate:
+    on_calendar: "7:30"
+  network:
+    devices: {}
+    trusted: {}
+  postfix:
+    smart_host: v2.radia.run
+  procmail:
+    users:
+      - joeblow
+      - marysmith
+  rsconf: {}
+  rsconf_db:
+    host_run_d: /srv
+    install_server: http://v1.radia.run:2916
+    root_u: root
+    run_u: vagrant
+    run_uid: 1000
+  systemd:
+    timezone: America/Denver
+
+channel:
+  dev:
+    network:
+      trusted:
+        10.10.10.0/24:
+          gateway: 10.10.10.2
+      untrusted: {}
+
+host:
+  dev:
+    v1.radia.run:
+      rsconf_db:
+        components:
+          - procmail
+
+#Local Variables:
+#mode:yaml
+#End:

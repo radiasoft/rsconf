@@ -1,0 +1,28 @@
+LOCKEXT=.lock
+UMASK=07
+VERBOSE=yes
+LOGFILE={{ procmail._log_f }}
+INCLUDERC={{ procmail._include_f }}
+{% if procmail._spam_level %}
+:0 fw
+| spamc
+
+:0 H:
+* ^X-Spam-Flag: Y
+{{ procmail._procmail_d }}/caught-spam
+
+{% if procmail._spam_level <= 4 %}
+:0 H:
+* ^X-Spam-Level: \*\*\*\*
+{{ procmail._procmail_d }}/caught-spam4
+
+{% if procmail._spam_level <= 3 %}
+:0 H:
+* ^X-Spam-Level: \*\*\*
+{{ procmail._procmail_d }}/caught-spam3
+{% endif %}
+{% endif %}
+{% endif %}
+
+:0 c:
+{{ procmail._procmail_d }}/caught-default
