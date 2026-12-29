@@ -1,0 +1,8 @@
+{#
+The packaged unit does not create the socket directory, so RuntimeDirectory and
+RuntimeDirectoryMode are set here. spamd creates the socket itself with mode 0666
+so any user running spamc can reach it.
+#}
+[Service]
+RuntimeDirectory={{ spamassassin._runtime_d.basename }}
+RuntimeDirectoryMode=0755

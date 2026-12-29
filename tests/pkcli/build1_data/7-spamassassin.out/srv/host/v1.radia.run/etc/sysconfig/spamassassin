@@ -1,0 +1,2 @@
+# Options to spamd
+SPAMDOPTIONS="--helper-home-dir='/srv/spamassassin' --max-children=3 --nouser-config --socketpath='/run/spamd/spamd.sock'"
