@@ -11,6 +11,17 @@ import copy
 
 
 class T(component.T):
+    def add_mailboxes(self, users):
+        """Deliver mail for `users` locally instead of forwarding to their email
+
+        Must be called before `internal_build_write`, that is, from the
+        `internal_build_compile` of a component that requires this one.
+
+        Args:
+            users (iterable): user names
+        """
+        self._mailboxes.update(users)
+
     def internal_build_compile(self):
         self.buildt.require_component("base_os", "network")
         jc, z = self.j2_ctx_init()
@@ -18,13 +29,7 @@ class T(component.T):
         z.added = PKDict()
         z.setdefault("root_bashrc_aux", "")
         z.setdefault("radia_run_branch_home_env", "")
-        mailboxes = (
-            set(
-                jc.dovecot.alias_users + list(jc.dovecot.pop_users.keys()),
-            )
-            if "dovecot" in jc
-            else set()
-        )
+        self._mailboxes = set()
         z.add_cmds = ""
         p = self.buildt.get_component("network").has_public_ssh()
         for u in z.add:
@@ -36,19 +41,19 @@ class T(component.T):
             z.add_cmds += "base_users_add '{name}' '{uid}' '{gid}' '{s}'\n".format(
                 s=s, **i
             )
-            z.email_aliases[u] = (
-                None
-                if i.setdefault(
-                    "want_mailbox",
-                    u in mailboxes,
-                )
-                else i.email
-            )
             i._ssh_key = p and i.get("public_ssh_key")
             z.added[u] = i
 
     def internal_build_write(self):
         from rsconf.component import bkp
+
+        def _email_aliases():
+            for u, i in z.added.items():
+                z.email_aliases[u] = (
+                    None
+                    if i.setdefault("want_mailbox", u in self._mailboxes)
+                    else i.email
+                )
 
         def _user_keys():
             for u in z.add:
@@ -57,6 +62,7 @@ class T(component.T):
 
         jc = self.j2_ctx
         z = jc.base_users
+        _email_aliases()
         self.install_access(mode="400", owner=jc.rsconf_db.root_u)
         self.install_resource(
             "base_users/root_post_bivio_bashrc",

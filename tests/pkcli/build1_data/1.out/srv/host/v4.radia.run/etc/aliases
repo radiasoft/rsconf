@@ -28,4 +28,6 @@ tss: /dev/null
 decode: /dev/null
 devnull: /dev/null
 blackhole: /dev/null
+joeblow: devnull@v4.radia.run
+marysmith: blackhole@v4.radia.run
 vagrant: vagrant@v4.radia.run
