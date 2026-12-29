@@ -14,8 +14,9 @@ _DEFAULT_SPAM_LEVEL = 3
 class T(component.T):
     def internal_build_compile(self):
         self.buildt.require_component("base_users", "postfix")
-        self.j2_ctx_init()
-        self.j2_ctx[self.name]._base_users = self.buildt.get_component("base_users")
+        jc, z = self.j2_ctx_init()
+        z._base_users = self.buildt.get_component("base_users")
+        z._base_users.add_mailboxes(z.users)
 
     def internal_build_write(self):
         for u in sorted(self.j2_ctx[self.name].users):

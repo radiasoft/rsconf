@@ -30,6 +30,7 @@ class T(component.T):
         jc = self.j2_ctx = self.hdb.j2_ctx_copy()
         z = jc.dovecot
         z.base_users = self.buildt.get_component("base_users")
+        z.base_users.add_mailboxes(z.alias_users + list(z.pop_users.keys()))
         z.network = self.buildt.get_component("network")
         nc = z.network.add_public_tcp_ports(["pop3s"])
 

@@ -15,7 +15,7 @@ rsconf_install_file '/etc/postfix/star.v4.radia.run.crt' '19cdea6247d259c6ffb2b3
 rsconf_install_access '644' 'root' 'root'
 rsconf_install_file '/etc/postfix/main.cf' '77f16b29515d2eb5fb1b46b2d5f77e29'
 rsconf_install_file '/etc/postfix/master.cf' '0a14355ea1a1ae57497775949f308c1b'
-rsconf_install_file '/etc/aliases' '014c8aa0c7b0a320bb594911a1b4c908'
+rsconf_install_file '/etc/aliases' '8ac6f8f43fa49fee12bc46a4dc86372c'
 postfix_main
 rsconf_service_restart_at_end 'postfix'
 }
