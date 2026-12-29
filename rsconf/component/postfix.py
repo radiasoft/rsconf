@@ -53,9 +53,15 @@ class T(component.T):
         z.base_users = self.buildt.get_component("base_users")
         nc = self.buildt.get_component("network")
         z.have_public_smtp = not z.get("smart_host")
+        # bivio-perl and perl-Bivio, which postgrey and spamd require, are only
+        # built for centos 7
+        z.have_postgrey = z.have_public_smtp and jc.rsconf_db.is_centos7
         if z.have_public_smtp:
             nc.add_public_tcp_ports(["smtp", "submission"])
-            self.buildt.require_component("postgrey", "spamd")
+            if z.have_postgrey:
+                self.buildt.require_component("postgrey", "spamd")
+            else:
+                self.buildt.require_component("spamassassin")
         else:
             nc.add_trusted_tcp_ports(["smtp", "submission"])
         z.have_bop = False

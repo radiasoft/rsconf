@@ -1,0 +1,12 @@
+report_safe 0
+use_bayes 0
+skip_uribl_checks 1
+internal_networks {{ spamassassin._trusted_networks }}
+trusted_networks {{ spamassassin._trusted_networks }}
+score FREEMAIL_FORGED_REPLYTO 0
+score RDNS_NONE 0
+# the free Spamhaus DNSBL is rate limited
+score RCVD_IN_PBL 0
+score RCVD_IN_SBL 0
+score RCVD_IN_SBL_CSS 0
+score RCVD_IN_XBL 0

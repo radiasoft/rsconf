@@ -1,0 +1,7 @@
+#!/bin/bash
+
+spamassassin_main() {
+    # sa-update only updates when a spamd process is running, and condrestarts
+    # spamassassin.service when the rules change
+    systemctl enable --now sa-update.timer
+}
