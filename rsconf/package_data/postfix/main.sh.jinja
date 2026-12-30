@@ -16,8 +16,8 @@ postfix_setup_sasl() {
     #	service postfix restart
     #
     #   saslpasswd2 -c -u v3.radia.run testuser
-    #   chown root:mail /etc/sasldb2
-    #   chmod 640 /etc/sasldb2
+    #   chown root:mail {{ postfix.sasldb_f }}
+    #   chmod 640 {{ postfix.sasldb_f }}
     #   printf '\0%s\0%s' 'test1@v3.radia.run' 'testpass' | openssl base64
     #   AHRlc3R1c2VyQGJpdmlvLmJpegB0ZXN0cGFzcw==
     #
@@ -35,23 +35,23 @@ postfix_setup_sasl() {
     #
     # sasldb2 is GDBM on Alma 9 (Berkeley DB on CentOS 7) so db_dump no longer
     # reads it. List users:
-    #   sasldblistusers2 -f /etc/sasldb2
+    #   sasldblistusers2 -f {{ postfix.sasldb_f }}
     # Regenerate sasl_users:
     #   python3 -c 'import dbm.gnu
-    #   d = dbm.gnu.open("/etc/sasldb2")
+    #   d = dbm.gnu.open("{{ postfix.sasldb_f }}")
     #   k = d.firstkey()
     #   while k:
     #       u, h, _ = k.split(b"\0")
     #       print(u.decode() + "@" + h.decode() + ": " + d[k].decode())
     #       k = d.nextkey(k)'
     #}
-    rm -f /etc/sasldb2.new
+    rm -f {{ postfix.sasldb_f }}.new
     {% for u in postfix.sasl_users_flattened %}
-        echo '{{ u.password }}' | saslpasswd2 -f /etc/sasldb2.new -c -p -u '{{ u.domain }}' '{{ u.user }}'
+        echo '{{ u.password }}' | saslpasswd2 -f {{ postfix.sasldb_f }}.new -c -p -u '{{ u.domain }}' '{{ u.user }}'
     {% endfor %}
-    chown root:mail /etc/sasldb2.new
-    chmod 640 /etc/sasldb2.new
-    mv -f /etc/sasldb2.new /etc/sasldb2
+    chown root:mail {{ postfix.sasldb_f }}.new
+    chmod 640 {{ postfix.sasldb_f }}.new
+    mv -f {{ postfix.sasldb_f }}.new {{ postfix.sasldb_f }}
 }
 {% endif %}
 
