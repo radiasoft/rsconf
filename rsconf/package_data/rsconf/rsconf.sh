@@ -669,7 +669,7 @@ rsconf_yum_install_url() {
 
 _rsconf_need_yum_install() {
     declare name=$1
-    if [[ -e $name ]]; then
+    if [[ -f $name ]]; then
         # --package is required to validate a file before rpm 4.14; after, querying an existing file
         # doesn't tell us if it's installed, so we need to query with the file's package version.
         # --nomanifest keeps a non-rpm from being read as a list of names.
