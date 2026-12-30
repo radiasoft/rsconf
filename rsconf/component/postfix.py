@@ -32,9 +32,21 @@ _DATABASE_SUFFIX = PKDict(hash="db", lmdb="lmdb")
 
 _OS_CONFIG = PKDict(
     {
-        "centos-7": PKDict(database_type="hash", compatibility_level=None),
-        "almalinux-9": PKDict(database_type="lmdb", compatibility_level="2"),
-        "almalinux-10": PKDict(database_type="lmdb", compatibility_level="3.8"),
+        "centos-7": PKDict(
+            compatibility_level=None,
+            database_type="hash",
+            sasldb_f="/etc/sasldb2",
+        ),
+        "almalinux-9": PKDict(
+            compatibility_level="2",
+            database_type="lmdb",
+            sasldb_f="/etc/sasl2/sasldb2",
+        ),
+        "almalinux-10": PKDict(
+            compatibility_level="3.8",
+            database_type="lmdb",
+            sasldb_f="/etc/sasl2/sasldb2",
+        ),
     }
 )
 
