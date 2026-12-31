@@ -296,9 +296,15 @@ def timer_prepare(
     service_name=None,
     docker_exec=None,
 ):
-    """Must be first call"""
+    """Must be first call.
+
+    Pass a single schedule or a non-empty list of schedules as on_calendar.
+    """
     # TODO(robnagler) need to merge with unit_prepare
     assert docker_exec or timer_exec
+    if not isinstance(on_calendar, (list, tuple)):
+        on_calendar = [on_calendar]
+    assert on_calendar, "on_calendar must contain at least one schedule"
     n = service_name or compt.name
     tn = n + ".timer"
     run_d = unit_run_d(j2_ctx, n)
@@ -307,7 +313,7 @@ def timer_prepare(
     z.pkupdate(
         instance_spec=_NullInstanceSpec(n),
         is_timer=True,
-        on_calendar=_on_calendar(on_calendar, j2_ctx),
+        on_calendar=[_on_calendar(v, j2_ctx) for v in on_calendar],
         run_d=run_d,
         docker_exec=docker_exec,
         is_docker=bool(docker_exec),

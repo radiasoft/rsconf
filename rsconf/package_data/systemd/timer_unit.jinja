@@ -2,7 +2,9 @@
 Description={{ systemd.service_name }}
 
 [Timer]
-OnCalendar={{ systemd.on_calendar }}
+{% for v in systemd.on_calendar %}
+OnCalendar={{ v }}
+{% endfor %}
 
 [Install]
 WantedBy=timers.target
